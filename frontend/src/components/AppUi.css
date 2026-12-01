@@ -1,0 +1,164 @@
+.page { animation: pageIn 0.5s ease both; }
+@keyframes pageIn {
+  from { opacity: 0; transform: translateY(18px); }
+}
+
+.page-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 28px;
+}
+
+/* ---------- Buttons ---------- */
+.ui-btn {
+  display: inline-block;
+  padding: 11px 24px;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.ui-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.14);
+}
+.ui-btn:disabled { opacity: 0.6; cursor: wait; }
+.ui-btn-green { background: var(--green); color: #fff; }
+.ui-btn-yellow { background: var(--yellow); color: #3b2f10; }
+.ui-btn-ghost { border-color: var(--green-deep); color: var(--green-deep); background: transparent; }
+.ui-btn-danger { border-color: var(--red); color: var(--red); background: transparent; }
+.ui-btn-small { padding: 7px 16px; font-size: 0.85rem; }
+
+/* ---------- Stat cards ---------- */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 20px;
+}
+.stat {
+  background: #fff;
+  border-radius: 20px;
+  padding: 24px;
+  border-top: 6px solid var(--green);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+  animation: pageIn 0.6s ease both;
+  transition: transform 0.3s ease;
+}
+.stat:hover { transform: translateY(-6px); }
+.stat-yellow { border-top-color: var(--yellow); }
+.stat-red { border-top-color: var(--red); }
+.stat-label { color: var(--muted); font-weight: 600; }
+.stat-value {
+  margin-top: 6px;
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 2.6rem;
+  color: var(--green-deep);
+}
+
+/* ---------- List rows ---------- */
+.rows {
+  background: #fff;
+  border-radius: 20px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+  overflow: hidden;
+}
+.row {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1.4fr 1fr 1.3fr;
+  gap: 12px;
+  align-items: center;
+  padding: 16px 24px;
+  border-top: 1px solid #e6e9e4;
+  animation: pageIn 0.5s ease both;
+}
+.row:first-child { border-top: 0; }
+.row-head {
+  background: #eef1ec;
+  font-weight: 700;
+  font-size: 0.88rem;
+  animation: none;
+}
+.row small { display: block; margin-top: 2px; color: var(--muted); }
+.row-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.chip {
+  display: inline-block;
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.8rem;
+}
+.chip-available { background: #dcebe2; color: #25573f; }
+.chip-claimed { background: #fbefcf; color: #6b4e08; }
+.chip-completed { background: #e3e6e1; color: #2f4d3e; }
+
+.empty {
+  padding: 56px 24px;
+  text-align: center;
+  background: #fff;
+  border-radius: 20px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+}
+.empty p { margin-bottom: 18px; color: var(--muted); }
+
+/* ---------- Form ---------- */
+.form-card {
+  max-width: 780px;
+  padding: 32px;
+  background: #fff;
+  border-radius: 22px;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.07);
+}
+.ui-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 18px;
+}
+.ui-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 18px;
+}
+.ui-field.full { grid-column: 1 / -1; }
+.ui-field span { font-weight: 700; font-size: 0.9rem; }
+.ui-field input,
+.ui-field select,
+.ui-field textarea {
+  min-height: 46px;
+  padding: 10px 14px;
+  border: 1.5px solid #c9cfca;
+  border-radius: 12px;
+  background: #fff;
+  font: inherit;
+}
+.ui-field textarea { min-height: 96px; resize: vertical; }
+.ui-field input:focus,
+.ui-field select:focus,
+.ui-field textarea:focus {
+  outline: 2px solid var(--green);
+  border-color: var(--green);
+}
+.ui-error {
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #f6dcd9;
+  color: #8a2f28;
+  font-weight: 600;
+}
+.form-actions { display: flex; gap: 12px; margin-top: 8px; }
+
+@media (max-width: 820px) {
+  .row { grid-template-columns: 1fr; gap: 6px; }
+  .row-head { display: none; }
+  .ui-grid { grid-template-columns: 1fr; }
+  .form-card { padding: 22px; }
+}
