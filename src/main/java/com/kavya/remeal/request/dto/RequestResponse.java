@@ -22,6 +22,10 @@ public record RequestResponse(
         DeliveryStatus deliveryStatus,
         LocalDateTime pickedUpAt,
         LocalDateTime deliveredAt,
-        LocalDateTime confirmedAt
+        LocalDateTime confirmedAt,
+        String pickupAddress,
+        String city,
+        String recipientAddress,
+        String recipientContactNumber
     ) {
 }

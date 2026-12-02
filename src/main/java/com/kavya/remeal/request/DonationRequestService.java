@@ -408,7 +408,11 @@ public class DonationRequestService {
                 request.getDeliveryStatus(),
                 request.getPickedUpAt(),
                 request.getDeliveredAt(),
-                request.getConfirmedAt()
+                request.getConfirmedAt(),
+                donation.getPickupAddress(),
+                donation.getCity(),
+                request.getRecipient().getAddress(),
+                request.getRecipient().getContactNumber()
         );
     }
 }
