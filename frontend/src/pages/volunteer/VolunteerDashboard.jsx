@@ -7,20 +7,36 @@ import '../../components/AppUi.css'
 import '../../components/RequestsUi.css'
 
 const cards = [
-  { key: 'totalAssignments', label: 'Total assignments', color: 'green' },
-  { key: 'acceptedAssignments', label: 'Accepted', color: 'yellow' },
-  { key: 'pickedUpDeliveries', label: 'Picked up', color: 'red' },
-  { key: 'completedDeliveries', label: 'Completed', color: 'green' },
+  {
+    key: 'totalAssignments',
+    label: 'Total assignments',
+    color: 'green',
+  },
+  {
+    key: 'acceptedAssignments',
+    label: 'Accepted',
+    color: 'yellow',
+  },
+  {
+    key: 'pickedUpDeliveries',
+    label: 'Picked up',
+    color: 'red',
+  },
+  {
+    key: 'completedDeliveries',
+    label: 'Completed',
+    color: 'green',
+  },
 ]
 
 export default function VolunteerDashboard() {
   const user = getUser()
+
   const [stats, setStats] = useState(null)
   const [error, setError] = useState('')
 
   useEffect(() => {
-    api
-      .get('/dashboard/volunteer')
+    api.get('/dashboard/volunteer')
       .then((res) => setStats(res.data))
       .catch((err) => setError(errorMessage(err)))
   }, [])
@@ -29,27 +45,57 @@ export default function VolunteerDashboard() {
     <div className="page">
       <div className="page-head">
         <div>
-          <h1 className="page-title">Welcome, {user.name}</h1>
-          <p className="page-sub">Thank you for carrying food to those who need it.</p>
+          <h1 className="page-title">
+            Welcome, {user?.name || 'Volunteer'}
+          </h1>
+
+          <p className="page-sub">
+            Thank you for carrying food to those who need it.
+          </p>
         </div>
-        <Link to="/volunteer/assignments" className="ui-btn ui-btn-yellow">View assignments</Link>
+
+        <Link
+          to="/volunteer/assignments"
+          className="ui-btn ui-btn-yellow"
+        >
+          Explore Available Deliveries
+        </Link>
       </div>
 
-      {error && <p className="ui-error" role="alert">{error}</p>}
+      {error && (
+        <p className="ui-error" role="alert">{error}</p>
+      )}
 
       <div className="stats">
         {cards.map((c, i) => (
-          <div key={c.key} className={`stat stat-${c.color}`} style={{ animationDelay: `${i * 100}ms` }}>
+          <div
+            key={c.key}
+            className={`stat stat-${c.color}`}
+            style={{ animationDelay: `${i * 100}ms` }}
+          >
             <div className="stat-label">{c.label}</div>
-            <div className="stat-value">{stats ? stats[c.key] : '-'}</div>
+
+            <div className="stat-value">
+              {stats ? stats[c.key] : '-'}
+            </div>
           </div>
         ))}
       </div>
 
-      <div className="id-card">
-        <span>Your volunteer ID</span>
-        <strong>{user.userId}</strong>
-        <p>Share this number with donors so they can assign deliveries to you.</p>
+      <div className="empty" style={{ marginTop: '25px' }}>
+        <h2>Ready to help?</h2>
+
+        <p>
+          Explore available food deliveries and accept an opportunity
+          to help someone in need.
+        </p>
+
+        <Link
+          to="/volunteer/assignments"
+          className="ui-btn ui-btn-green"
+        >
+          Explore Deliveries
+        </Link>
       </div>
     </div>
   )
