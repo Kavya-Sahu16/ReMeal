@@ -53,13 +53,17 @@ public class DonationRequestController {
 
         return requestService.rejectRequest(id, user);
     }
-    // DONOR: ASSIGN VOLUNTEER
-    @PutMapping("/{id}/assign/{volunteerId}")
-    public RequestResponse assignVolunteer(@PathVariable Long id, @PathVariable Long volunteerId, @AuthenticationPrincipal User user) {
-
-        return requestService.assignVolunteer(id, volunteerId, user);
+    // VOLUNTEER: AVAILABLE DELIVERIES
+    @GetMapping("/available")
+    public List<RequestResponse> getAvailableDeliveries(@AuthenticationPrincipal User user) {
+        return requestService.getAvailableDeliveries(user);
     }
 
+    // VOLUNTEER: REJECT DELIVERIES
+    @PutMapping("/{id}/reject-assignment")
+    public RequestResponse rejectAssignment(@PathVariable Long id, @AuthenticationPrincipal User user) {
+    return requestService.rejectAssignment(id, user);
+    }
 
     // VOLUNTEER: VIEW ASSIGNMENTS
     @GetMapping("/assignments")

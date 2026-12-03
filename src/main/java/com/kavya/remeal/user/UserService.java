@@ -6,6 +6,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
+import com.kavya.remeal.user.dto.VolunteerResponse;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -52,5 +54,16 @@ public class UserService {
                 user.getCity(),
                 user.getAddress()
         );
+    }
+
+    public List<VolunteerResponse> getAllVolunteers() {
+
+    return userRepository.findAllByRole(Role.VOLUNTEER)
+            .stream()
+            .map(user -> new VolunteerResponse(
+                    user.getId(),
+                    user.getName()
+            ))
+            .toList();
     }
 }

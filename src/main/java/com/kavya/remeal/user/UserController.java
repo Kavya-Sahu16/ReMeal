@@ -6,6 +6,8 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+import com.kavya.remeal.user.dto.VolunteerResponse;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/users")
@@ -27,5 +29,11 @@ public class UserController {
             @Valid @RequestBody UpdateProfileRequest request) {
 
         return userService.updateProfile(user.getId(), request);
+    }
+
+    @GetMapping("/volunteers")
+    public List<VolunteerResponse> getAllVolunteers() {
+
+        return userService.getAllVolunteers();
     }
 }
