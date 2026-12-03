@@ -34,6 +34,6 @@ public class UserController {
     @GetMapping("/volunteers")
     public List<VolunteerResponse> getAllVolunteers() {
 
-    return userService.getAllVolunteers();
+        return userService.getAllVolunteers();
     }
 }

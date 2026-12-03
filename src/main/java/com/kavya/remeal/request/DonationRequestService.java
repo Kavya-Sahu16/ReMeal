@@ -10,6 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.dao.DataIntegrityViolationException;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -21,7 +22,7 @@ public class DonationRequestService {
 
     private final DonationRequestRepository requestRepository;
     private final DonationRepository donationRepository;
-    private final UserRepository userRepository;
+    private final VolunteerAssignmentRejectionRepository rejectionRepository;
 
     // RECIPIENT: REQUEST A DONATION
     @Transactional
@@ -160,47 +161,54 @@ public class DonationRequestService {
         return mapToResponse(requestRepository.save(request));
     }
 
-    // DONOR: ASSIGN VOLUNTEER
+    // VOLUNTEER: VIEW AVAILABLE DELIVERIES
+    @Transactional(readOnly = true)
+    public List<RequestResponse> getAvailableDeliveries(User volunteer) {
+
+        checkVolunteer(volunteer);
+
+        return requestRepository.findAvailableForVolunteer(
+            volunteer.getId(),
+            RequestStatus.APPROVED,
+            AssignmentStatus.NOT_ASSIGNED
+        ).stream()
+                .filter(request -> request.getDonation()
+                        .getExpiryDateTime().isAfter(LocalDateTime.now()))
+                .map(this::mapToResponse)
+                .toList();
+    }
+
+    
+    // VOLUNTEER: REJECT DELIVERY OPPORTUNITY
     @Transactional
-    public RequestResponse assignVolunteer(Long requestId, Long volunteerId, User donor) {
+    public RequestResponse rejectAssignment(Long requestId, User volunteer) {
 
-        checkDonor(donor);
+        checkVolunteer(volunteer);
 
-        DonationRequest request = findRequest(requestId);
-
-        if (!request.getDonation().getDonor().getId().equals(donor.getId())) {
-            throw new ResponseStatusException(
-                    HttpStatus.FORBIDDEN,
-                "You cannot assign volunteers to another donor's request");
-        }
-
-        if (request.getRequestStatus() != RequestStatus.APPROVED) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Volunteer can only be assigned to approved requests");
-        }
-
-        if (request.getAssignmentStatus() != AssignmentStatus.NOT_ASSIGNED) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "A volunteer has already been assigned");
-        }
-
-        User volunteer = userRepository.findById(volunteerId)
+        DonationRequest request = requestRepository.findByIdForUpdate(requestId)
                 .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Volunteer not found"));
+                        HttpStatus.NOT_FOUND, "Request not found"));
 
-        if (volunteer.getRole() != Role.VOLUNTEER) {
+        if (request.getRequestStatus() != RequestStatus.APPROVED
+                || request.getAssignmentStatus() != AssignmentStatus.NOT_ASSIGNED
+                || request.getVolunteer() != null) {
             throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Selected user is not a volunteer");
+                    HttpStatus.CONFLICT,
+                    "This delivery is no longer available");
         }
 
-        request.setVolunteer(volunteer);
-        request.setAssignmentStatus(AssignmentStatus.ASSIGNED);
+        if (rejectionRepository.existsByRequestIdAndVolunteerId(
+                requestId, volunteer.getId())) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "You have already rejected this delivery");
+        }
+
+        rejectionRepository.save(
+                new VolunteerAssignmentRejection(request, volunteer));
 
         return mapToResponse(requestRepository.save(request));
-}
+    }
 
 
     // VOLUNTEER: VIEW ASSIGNMENTS
@@ -217,27 +225,39 @@ public class DonationRequestService {
     }
 
 
-// VOLUNTEER: ACCEPT ASSIGNMENT
+    // VOLUNTEER: ACCEPT AVAILABLE DELIVERY
     @Transactional
     public RequestResponse acceptAssignment(Long requestId, User volunteer) {
 
         checkVolunteer(volunteer);
 
-    DonationRequest request = findRequest(requestId);
+        DonationRequest request = requestRepository.findByIdForUpdate(requestId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Request not found"));
 
-        if (request.getVolunteer() == null
-                || !request.getVolunteer().getId().equals(volunteer.getId())) {
-            throw new ResponseStatusException(
-                    HttpStatus.FORBIDDEN,
-                    "This assignment does not belong to you");
-        }
-
-        if (request.getAssignmentStatus() != AssignmentStatus.ASSIGNED) {
+        if (request.getRequestStatus() != RequestStatus.APPROVED
+                || request.getAssignmentStatus() != AssignmentStatus.NOT_ASSIGNED
+                || request.getVolunteer() != null) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
-                    "Only assigned deliveries can be accepted");
+                    "This delivery has already been accepted by another volunteer");
         }
 
+        if (!request.getDonation().getExpiryDateTime()
+                .isAfter(LocalDateTime.now())) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "This donation has expired");
+        }
+
+        if (rejectionRepository.existsByRequestIdAndVolunteerId(
+                requestId, volunteer.getId())) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "You have already rejected this delivery");
+        }
+
+        request.setVolunteer(volunteer);
         request.setAssignmentStatus(AssignmentStatus.ACCEPTED);
 
         return mapToResponse(requestRepository.save(request));
@@ -343,7 +363,6 @@ public class DonationRequestService {
     
     }
     // COMMON METHODS
-
     private DonationRequest findRequest(Long id) {
 
         return requestRepository.findById(id)
